@@ -1,0 +1,31 @@
+services:
+  site:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      BANCO_URL: jdbc:postgresql://banco:5432/bomservico
+      BANCO_USUARIO: bomservico
+      BANCO_SENHA: ${BANCO_SENHA:-so-para-testar}
+    volumes:
+      - fotos:/app/dados
+    depends_on:
+      banco:
+        condition: service_healthy
+
+  banco:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: bomservico
+      POSTGRES_USER: bomservico
+      POSTGRES_PASSWORD: ${BANCO_SENHA:-so-para-testar}
+    volumes:
+      - banco:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bomservico"]
+      interval: 3s
+      retries: 20
+
+volumes:
+  fotos:
+  banco:
